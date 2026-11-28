@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // One record set per player: scores/{their anonymous uid}.
+    function validRec(r) {
+      return r is map
+        && r.keys().hasOnly(['score', 'floor', 'combo', 'rank', 'at', 'date', 'ch', 'cleared', 'done', 'g'])
+        && r.score is int && r.score >= 0 && r.score < 1000000000
+        && r.floor is int && r.floor >= 1 && r.floor <= 100
+        && r.combo is int && r.combo >= 0 && r.combo < 100000
+        && r.rank is int && r.rank >= 0 && r.rank <= 6;
+    }
+    function validDaily(d) {
+      return validRec(d)
+        && d.date is string && d.date.size() == 10
+        && (!('g' in d) || (d.g is list && d.g.size() <= 2400));
+    }
+    function validDoc(d) {
+      return d.keys().hasOnly(['v', 'nick', 'h', 's', 'd'])
+        && (!('nick' in d) || (d.nick is string && d.nick.size() <= 16))
+        && (!('h' in d) || validRec(d.h))
+        && (!('s' in d) || validRec(d.s))
+        && (!('d' in d) || validDaily(d.d));
+    }
+
+    // Everyone may read the boards; a player may create or change only their own document.
+    // Nobody deletes from the game (the project owner can still delete from the Firebase console).
+    match /scores/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == uid && validDoc(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
