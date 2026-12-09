@@ -3,14 +3,7 @@
 // 「const firebaseConfig = { ... };」の { ... } の部分を、下の null の代わりに貼ってください。
 //
 // 貼ったあとの例:
-// window.NK_FIREBASE = {
-//   apiKey: "AIza....",
-//   authDomain: "your-project.firebaseapp.com",
-//   projectId: "your-project",
-//   storageBucket: "your-project.appspot.com",
-//   messagingSenderId: "1234567890",
-//   appId: "1:1234567890:web:abcdef"
-// };
+// window.NK_FIREBASE = null
 //
 // この値は公開して使う前提のものなので、GitHub に置いても問題ありません。
 // 記録を守るのは firestore.rules（セキュリティルール）の役目です。
